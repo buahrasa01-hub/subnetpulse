@@ -1,0 +1,29 @@
+<!doctype html><html lang=en><meta charset=utf-8>
+<title>SubnetPulse — Bittensor Health & Risk Radar</title>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<style>body{font-family:system-ui;margin:2rem auto;max-width:980px;padding:0 1rem;background:#0b0c0e;color:#e8e8e8}
+table{border-collapse:collapse;width:100%}td,th{padding:.45rem .6rem;border-bottom:1px solid #2a2d33;text-align:left}
+tr[data-netuid]{cursor:pointer}tr[data-netuid]:hover{background:#171a1f}.crit{color:#ff6b6b}.warn{color:#ffb454}
+.score{font-weight:700}.muted{color:#9aa0a6}input{background:#171a1f;color:#eee;border:1px solid #333;padding:.5rem;border-radius:.4rem;width:16rem}
+#detail{background:#12141a;border:1px solid #2a2d33;border-radius:.6rem;padding:1rem;margin:1rem 0;white-space:pre-wrap}</style>
+<h1>SubnetPulse</h1><p class=muted>Bittensor subnet health &amp; risk radar — explainable score, deregistration / APR-collapse / owner-selling alerts. Read-only, no wallet.</p>
+<p id=meta class=muted>loading…</p><input id=q placeholder="filter name or netuid…">
+<div id=detail hidden></div><table><thead><tr><th>Subnet<th>Score<th>Pool τ<th>α price τ<th>APR<th>7d<th>Δ score<th>Alerts</thead><tbody id=tb></tbody></table>
+<script>
+let DATA=null;
+fetch('/api/report').then(r=>r.json()).then(d=>{DATA=d;
+ meta.textContent=d.subnet_count+' subnets · '+d.source+' · '+d.fetched_at+' · critical-alert subnets: '+d.critical_alert_subnets;
+ render('');});
+function render(q){tb.innerHTML=DATA.subnets.filter(s=>!q||String(s.netuid).includes(q)||(s.name||'').toLowerCase().includes(q))
+ .map(s=>`<tr data-netuid="${s.netuid}"><td>SN${s.netuid} ${s.name||''}<td class=score>${s.score??'—'} <span class=muted>(${s.coverage_pct}%)</span>
+ <td>${s.pool_tao?Math.round(s.pool_tao).toLocaleString():'—'}<td>${s.price_tao?.toFixed(5)??'—'}
+ <td>${s.apr!=null?(s.apr*100).toFixed(1)+'%':'—'}<td>${s.change_7d!=null?(s.change_7d*100).toFixed(1)+'%':'—'}
+ <td>${s.score_delta!=null?(s.score_delta>0?'+':'')+s.score_delta:'—'}
+ <td>${s.alerts.map(a=>`<span class=${a.level=='critical'?'crit':'warn'}>${a.level}</span>`).join(' ')}</tr>`).join('');
+ document.querySelectorAll('tr[data-netuid]').forEach(tr=>tr.onclick=()=>show(+tr.dataset.netuid));}
+function show(id){const s=DATA.subnets.find(x=>x.netuid==id);detail.hidden=false;
+ detail.textContent=`SN${s.netuid} ${s.name} — score ${s.score} (coverage ${s.coverage_pct}%)\\n`+
+ s.components.map(c=>`• ${c.name}: ${c.score} (w${c.weight}) — ${c.reason}`).join('\\n')+
+ (s.alerts.length?'\\n'+s.alerts.map(a=>'['+a.level.toUpperCase()+'] '+a.message).join('\\n'):'\\nNo alerts.');}
+q.oninput=e=>render(e.target.value.toLowerCase());
+</script></html>
