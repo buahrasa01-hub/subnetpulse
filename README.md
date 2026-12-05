@@ -4,6 +4,8 @@
 Category from the official track list: *"Monitoring and analytics: Provide real-time
 visibility into subnet health, emissions, rankings, and consensus anomalies."*
 
+**Live demo:** https://subnetpulse-buahrasa01.vercel.app · **Demo video:** `subnetpulse-demo.mp4` in this repo · **Pitch:** `PITCH.md`
+
 Explorers show raw numbers. Subnet operators and stakers still have to answer
 "is this subnet healthy, and what could kill it?" by eyeballing a dozen fields.
 SubnetPulse turns live subnet data into one **explainable** health score (0–100)
